@@ -14,7 +14,7 @@ import {
     orderBy
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-const ADMIN_UID = "C9fQ1wnVaXb7sDkYdHgt5svFebo1";
+const ADMIN_UID = "9Njfrnpra9SKwzzzauMAAwyKFsW2";
 
 const loginBox = document.getElementById("loginBox");
 const loginBtn = document.getElementById("loginBtn");
