@@ -1,10 +1,5 @@
 import { auth, db } from "./firebase.js";
 
-import {
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
 
 import {
     collection,
@@ -17,9 +12,7 @@ import {
 
 const ADMIN_UID = "C9fQ1wnVaXb7sDkYdHgt5svFebo1";
 
-const loginBox = document.getElementById("loginBox");
-const loginBtn = document.getElementById("loginBtn");
-const loginMessage = document.getElementById("loginMessage");
+
 
 const dashboardStats = document.getElementById("dashboardStats");
 const ordersContainer = document.getElementById("ordersContainer");
@@ -245,3 +238,4 @@ async function loadOrders() {
     }
 
 }
+loadOrders();
