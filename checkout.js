@@ -6,131 +6,198 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-const product = JSON.parse(
-    localStorage.getItem("selectedProduct")
-);
+const form = document.getElementById("orderForm");
+const itemsContainer = document.getElementById("checkoutItems");
+const grandTotalElement = document.getElementById("checkoutGrandTotal");
+const submitButton = form.querySelector('[type="submit"]');
 
-if (!product) {
-    alert("No product selected!");
+function formatPrice(price) {
+    return "Rs. " + Number(price).toLocaleString("en-PK");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+let orderItems = [];
+
+try {
+    const cartItems = JSON.parse(localStorage.getItem("cartItems")) || [];
+    const selectedProduct = JSON.parse(localStorage.getItem("selectedProduct"));
+
+    if (cartItems.length > 0) {
+        orderItems = cartItems.map(item => ({
+            id: item.id || "",
+            name: item.name || "Product",
+            price: Number(item.price),
+            image: item.image || "",
+            quantity: Math.max(1, Number(item.quantity) || 1)
+        }));
+    } else if (selectedProduct) {
+        orderItems = [{
+            id: selectedProduct.id || "",
+            name: selectedProduct.name || "Product",
+            price: Number(selectedProduct.price),
+            image: selectedProduct.image || "",
+            quantity: 1
+        }];
+    }
+} catch (error) {
+    console.error("Checkout data error:", error);
+}
+
+if (
+    !orderItems.length ||
+    orderItems.some(item =>
+        !Number.isFinite(item.price) || item.price <= 0
+    )
+) {
+    alert("No valid products found!");
     window.location.href = "index.html";
 } else {
 
-    const productPrice = Number(product.price);
+    function calculateTotal() {
+        return orderItems.reduce(
+            (sum, item) => sum + item.price * item.quantity,
+            0
+        );
+    }
 
-    if (!Number.isFinite(productPrice) || productPrice <= 0) {
-        alert("Invalid product price!");
-        window.location.href = "index.html";
-    } else {
+    function renderCheckout() {
+        itemsContainer.innerHTML = orderItems.map((item, index) => `
+            <div class="checkout-item"
+                 style="display:flex;gap:15px;align-items:center;margin-bottom:20px;padding:12px;border-bottom:1px solid #ddd;">
 
-        // PRODUCT IMAGE
-        const image = document.getElementById("productImage");
+                <img
+                    src="${escapeHTML(item.image)}"
+                    alt="${escapeHTML(item.name)}"
+                    style="width:100px;height:100px;object-fit:contain;"
+                >
 
-        image.src = product.image || product.imageUrl || product.img || "";
-        image.alt = product.name || "Product";
+                <div>
+                    <h2>${escapeHTML(item.name)}</h2>
 
-        document.getElementById("productName").textContent =
-            product.name;
+                    <p>Price: ${formatPrice(item.price)}</p>
 
-        document.getElementById("productPrice").textContent =
-            "Rs. " + productPrice.toLocaleString("en-PK");
+                    <div class="quantity-control">
+                        <button type="button"
+                            class="decrease-item"
+                            data-index="${index}">−</button>
 
-        // QUANTITY
-        let quantity = 1;
+                        <span>${item.quantity}</span>
 
-        const quantityDisplay = document.getElementById("quantity");
-        const totalPrice = document.getElementById("totalPrice");
+                        <button type="button"
+                            class="increase-item"
+                            data-index="${index}">+</button>
+                    </div>
 
-        function updateTotal() {
-            quantityDisplay.textContent = quantity;
+                    <p>
+                        Subtotal:
+                        ${formatPrice(item.price * item.quantity)}
+                    </p>
+                </div>
+            </div>
+        `).join("");
 
-            totalPrice.textContent =
-                "Total: Rs. " +
-                (productPrice * quantity).toLocaleString("en-PK");
+        grandTotalElement.textContent =
+            "Total: " + formatPrice(calculateTotal());
+    }
+
+    itemsContainer.addEventListener("click", event => {
+        const increaseButton = event.target.closest(".increase-item");
+        const decreaseButton = event.target.closest(".decrease-item");
+
+        if (increaseButton) {
+            const index = Number(increaseButton.dataset.index);
+            orderItems[index].quantity++;
+            renderCheckout();
         }
 
-        document.getElementById("increase").addEventListener("click", () => {
-            quantity++;
-            updateTotal();
-        });
+        if (decreaseButton) {
+            const index = Number(decreaseButton.dataset.index);
 
-        document.getElementById("decrease").addEventListener("click", () => {
-            if (quantity > 1) {
-                quantity--;
-                updateTotal();
+            if (orderItems[index].quantity > 1) {
+                orderItems[index].quantity--;
+                renderCheckout();
             }
-        });
+        }
+    });
 
-        updateTotal();
+    renderCheckout();
 
-        // PLACE ORDER
-        const form = document.getElementById("orderForm");
-        const submitButton = form.querySelector('[type="submit"]');
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
 
-        form.addEventListener("submit", async function(event) {
+        if (!form.reportValidity()) return;
 
-            event.preventDefault();
+        submitButton.disabled = true;
+        submitButton.textContent = "Processing...";
 
-            if (!form.reportValidity()) {
-                return;
-            }
+        try {
+            const order = {
+                products: orderItems.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    image: item.image,
+                    quantity: item.quantity,
+                    subtotal: item.price * item.quantity
+                })),
 
-            submitButton.disabled = true;
-            submitButton.textContent = "Processing...";
+                total: calculateTotal(),
 
-            try {
+                firstName: document.getElementById("firstName").value.trim(),
+                lastName: document.getElementById("lastName").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                phone: document.getElementById("phone").value.trim(),
+                address: document.getElementById("address").value.trim(),
+                city: document.getElementById("city").value.trim(),
+                province: document.getElementById("province").value.trim(),
 
-                const order = {
-                    product: String(product.name),
-                    price: productPrice,
-                    quantity: quantity,
-                    total: productPrice * quantity,
+                payment: form.querySelector(
+                    'input[name="payment"]:checked'
+                )?.value || "Cash on Delivery",
 
-                    firstName: document.getElementById("firstName").value.trim(),
-                    lastName: document.getElementById("lastName").value.trim(),
-                    email: document.getElementById("email").value.trim(),
-                    phone: document.getElementById("phone").value.trim(),
-                    address: document.getElementById("address").value.trim(),
-                    city: document.getElementById("city").value.trim(),
-                    province: document.getElementById("province").value.trim(),
+                status: "Pending",
+                createdAt: serverTimestamp()
+            };
 
-                    payment: "Cash on Delivery",
-                    status: "Pending",
-                    createdAt: serverTimestamp()
-                };
+            const docRef = await addDoc(
+                collection(db, "orders"),
+                order
+            );
 
-                // SAVE ORDER IN FIRESTORE
-                const docRef = await addDoc(
-                    collection(db, "orders"),
-                    order
-                );
+            const localOrder = {
+                ...order,
+                id: docRef.id,
+                createdAt: new Date().toLocaleString("en-PK")
+            };
 
-                // LOCAL COPY FOR SUCCESS PAGE
-                const localOrder = {
-                    ...order,
-                    id: docRef.id,
-                    createdAt: new Date().toLocaleString("en-PK")
-                };
+            localStorage.setItem(
+                "latestOrder",
+                JSON.stringify(localOrder)
+            );
 
-                localStorage.setItem(
-                    "latestOrder",
-                    JSON.stringify(localOrder)
-                );
+            localStorage.removeItem("cartItems");
+            localStorage.removeItem("selectedProduct");
 
-                alert("Your order has been placed successfully!");
+            alert("Your order has been placed successfully!");
 
-                window.location.href = "success.html";
+            window.location.href = "success.html";
 
-            } catch (error) {
+        } catch (error) {
+            console.error("Order Error:", error);
 
-                console.error("Order Error:", error);
+            alert("Order could not be placed. Please try again.");
 
-                alert(
-                    "Order could not be placed: " + error.message
-                );
-
-                submitButton.disabled = false;
-                submitButton.textContent = "Place Order";
-            }
-        });
-    }
+            submitButton.disabled = false;
+            submitButton.textContent = "Place Order";
+        }
+    });
 }
