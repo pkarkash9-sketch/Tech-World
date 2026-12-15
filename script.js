@@ -121,7 +121,10 @@ function openProduct(productId) {
 // DISPLAY PRODUCTS
 // =====================================
 
-function showProducts(productList = products) {
+function showProducts(productList) {
+    if (!productList) {
+        productList = products;
+    }
 
     const productGrid = document.getElementById("productGrid");
 
