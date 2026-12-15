@@ -1039,6 +1039,30 @@ button {
         padding: 15px;
         gap: 15px;
     }
+    .add-to-cart-btn {
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    background: #222;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.add-to-cart-btn:hover {
+    background: #ff8500;
+}
+
+.cart-link {
+    background: #ff8500;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
 
     .product-details-image-wrap {
         min-height: 350px;
@@ -1052,3 +1076,5 @@ button {
         font-size: 27px;
     }
 }
+
+
