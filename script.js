@@ -169,7 +169,13 @@ function showProducts(productList = products) {
             >
                 View Details →
             </button>
-
+<button
+    class="add-to-cart-btn"
+    data-name="${product.name}"
+    data-price="${product.price}"
+    data-image="${product.image}">
+    Add to Cart 🛒
+</button>
         `;
 
 
@@ -268,3 +274,59 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
 });
+// GET CART
+function getCart() {
+    return JSON.parse(localStorage.getItem("cartItems")) || [];
+}
+
+// ADD TO CART
+function addToCart(name, price, image) {
+    let cart = getCart();
+
+    let existing = cart.find(item => item.name === name);
+
+    if (existing) {
+        existing.quantity++;
+    } else {
+        cart.push({
+            name: name,
+            price: Number(price),
+            image: image,
+            quantity: 1
+        });
+    }
+
+    localStorage.setItem("cartItems", JSON.stringify(cart));
+
+    updateCartCount();
+
+    alert("Product Added to Cart!");
+}
+
+// BUTTON CLICK
+document.addEventListener("click", function(e) {
+    if (e.target.classList.contains("add-to-cart-btn")) {
+        const btn = e.target;
+
+        addToCart(
+            btn.dataset.name,
+            btn.dataset.price,
+            btn.dataset.image
+        );
+    }
+});
+
+// CART COUNT
+function updateCartCount() {
+    let cart = getCart();
+
+    let count = cart.reduce(
+        (total, item) => total + item.quantity, 0
+    );
+
+    document.querySelectorAll("#cartCount").forEach(el => {
+        el.textContent = count;
+    });
+}
+
+updateCartCount();
