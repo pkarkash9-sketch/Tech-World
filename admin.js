@@ -1,4 +1,5 @@
 import { auth, db } from "./firebase.js";
+
 import {
     signInWithEmailAndPassword,
     signOut,
@@ -24,15 +25,13 @@ const dashboardStats = document.getElementById("dashboardStats");
 const ordersContainer = document.getElementById("ordersContainer");
 
 // ADMIN LOGIN
-loginBtn.addEventListener("click", async () => {
-
+loginBtn.addEventListener("click", async function () {
     loginMessage.textContent = "";
 
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
+
     try {
-
-        const email = document.getElementById("adminEmail").value.trim();
-        const password = document.getElementById("adminPassword").value;
-
         const result = await signInWithEmailAndPassword(
             auth,
             email,
@@ -45,36 +44,38 @@ loginBtn.addEventListener("click", async () => {
         }
 
     } catch (error) {
-
         loginMessage.textContent = error.message;
-
     }
 });
 
 // CHECK ADMIN LOGIN
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, async function (user) {
 
     if (user && user.uid === ADMIN_UID) {
-
         loginBox.style.display = "none";
-
         await loadOrders();
 
     } else {
-
         loginBox.style.display = "block";
-
+        ordersContainer.textContent = "";
     }
 
 });
 
-// LOAD ORDERS FROM FIRESTORE
+// SAFE TEXT
+function addText(parent, tag, text) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    parent.appendChild(element);
+    return element;
+}
+
+// LOAD ORDERS
 async function loadOrders() {
 
     ordersContainer.textContent = "Loading orders...";
 
     try {
-
         const ordersQuery = query(
             collection(db, "orders"),
             orderBy("createdAt", "desc")
@@ -87,7 +88,6 @@ async function loadOrders() {
             ...document.data()
         }));
 
-        // DASHBOARD STATS
         const totalSales = orders.reduce(
             (sum, order) => sum + Number(order.total || 0),
             0
@@ -97,92 +97,141 @@ async function loadOrders() {
             order => order.status === "Pending"
         ).length;
 
-        dashboardStats.innerHTML = `
-            <div class="admin-order-card">
-                <h3>Total Orders</h3>
-                <h2>${orders.length}</h2>
-            </div>
+        dashboardStats.innerHTML = "";
 
-            <div class="admin-order-card">
-                <h3>Total Sales</h3>
-                <h2>Rs. ${totalSales.toLocaleString("en-PK")}</h2>
-            </div>
+        addText(
+            dashboardStats,
+            "h3",
+            "Total Orders: " + orders.length
+        );
 
-            <div class="admin-order-card">
-                <h3>Pending Orders</h3>
-                <h2>${pendingOrders}</h2>
-            </div>
-        `;
+        addText(
+            dashboardStats,
+            "h3",
+            "Total Sales: Rs. " + totalSales.toLocaleString("en-PK")
+        );
+
+        addText(
+            dashboardStats,
+            "h3",
+            "Pending Orders: " + pendingOrders
+        );
 
         ordersContainer.innerHTML = "";
 
         if (orders.length === 0) {
-
             ordersContainer.textContent = "No orders found!";
             return;
-
         }
 
-        // DISPLAY ORDERS
-        orders.forEach((order, index) => {
+        orders.forEach(function (order, index) {
 
             const card = document.createElement("div");
             card.className = "admin-order-card";
 
-            const details = [
-                `Order #${index + 1}`,
-                `Order ID: ${order.id}`,
-                `Product: ${order.product || ""}`,
-                `Price: Rs. ${order.price || 0}`,
-                `Quantity: ${order.quantity || 0}`,
-                `Total: Rs. ${order.total || 0}`,
-                `Customer: ${order.firstName || ""} ${order.lastName || ""}`,
-                `Email: ${order.email || ""}`,
-                `Phone: ${order.phone || ""}`,
-                `Address: ${order.address || ""}`,
-                `City: ${order.city || ""}`,
-                `Province: ${order.province || ""}`,
-                `Payment: ${order.payment || ""}`
-            ];
+            addText(card, "h3", "Order #" + (index + 1));
+            addText(card, "p", "Order ID: " + order.id);
 
-            details.forEach((text, i) => {
+            // SUPPORT NEW AND OLD ORDER FORMATS
+            let products = [];
 
-                const element = document.createElement(
-                    i === 0 ? "h3" : "p"
-                );
-
-                element.textContent = text;
-                card.appendChild(element);
-
-            });
-
-            // ORDER DATE
-            const dateElement = document.createElement("p");
-
-            if (order.createdAt && order.createdAt.toDate) {
-                dateElement.textContent =
-                    "Date: " + order.createdAt.toDate().toLocaleString("en-PK");
-            } else {
-                dateElement.textContent = "Date: Not available";
+            if (Array.isArray(order.products)) {
+                products = order.products;
+            } else if (order.product) {
+                products = [{
+                    name: order.product,
+                    price: order.price || 0,
+                    quantity: order.quantity || 1,
+                    subtotal: Number(order.price || 0) *
+                        Number(order.quantity || 1)
+                }];
             }
 
-            card.appendChild(dateElement);
+            addText(card, "h3", "Products:");
+
+            products.forEach(function (product) {
+
+                const productBox = document.createElement("div");
+                productBox.style.padding = "10px";
+                productBox.style.borderBottom = "1px solid #ddd";
+
+                addText(
+                    productBox,
+                    "p",
+                    "Product: " + (product.name || "Product")
+                );
+
+                addText(
+                    productBox,
+                    "p",
+                    "Price: Rs. " +
+                    Number(product.price || 0).toLocaleString("en-PK")
+                );
+
+                addText(
+                    productBox,
+                    "p",
+                    "Quantity: " + Number(product.quantity || 1)
+                );
+
+                addText(
+                    productBox,
+                    "p",
+                    "Subtotal: Rs. " +
+                    Number(
+                        product.subtotal ??
+                        (Number(product.price || 0) *
+                        Number(product.quantity || 1))
+                    ).toLocaleString("en-PK")
+                );
+
+                card.appendChild(productBox);
+            });
+
+            addText(
+                card,
+                "h3",
+                "Order Total: Rs. " +
+                Number(order.total || 0).toLocaleString("en-PK")
+            );
+
+            addText(
+                card,
+                "p",
+                "Customer: " +
+                (order.firstName || "") + " " +
+                (order.lastName || "")
+            );
+
+            addText(card, "p", "Email: " + (order.email || ""));
+            addText(card, "p", "Phone: " + (order.phone || ""));
+            addText(card, "p", "Address: " + (order.address || ""));
+            addText(card, "p", "City: " + (order.city || ""));
+            addText(card, "p", "Province: " + (order.province || ""));
+            addText(card, "p", "Payment: " + (order.payment || ""));
+
+            // ORDER DATE
+            let dateText = "Date: Not available";
+
+            if (order.createdAt && order.createdAt.toDate) {
+                dateText =
+                    "Date: " +
+                    order.createdAt.toDate().toLocaleString("en-PK");
+            }
+
+            addText(card, "p", dateText);
 
             // ORDER STATUS
-            const status = document.createElement("h3");
+            const status = order.status || "Pending";
 
-            status.textContent =
-                "Status: " + (order.status || "Pending");
+            addText(card, "h3", "Status: " + status);
 
-            card.appendChild(status);
-
-            // COMPLETE ORDER BUTTON
-            if (order.status !== "Completed") {
+            // COMPLETE ORDER
+            if (status !== "Completed") {
 
                 const button = document.createElement("button");
 
                 button.textContent = "Mark as Completed";
-
                 button.style.background = "#ff8c00";
                 button.style.color = "white";
                 button.style.padding = "12px 20px";
@@ -190,29 +239,23 @@ async function loadOrders() {
                 button.style.borderRadius = "6px";
                 button.style.cursor = "pointer";
 
-                button.addEventListener("click", async () => {
+                button.addEventListener("click", async function () {
 
                     button.disabled = true;
                     button.textContent = "Updating...";
 
                     try {
-
                         await updateDoc(
                             doc(db, "orders", order.id),
-                            {
-                                status: "Completed"
-                            }
+                            { status: "Completed" }
                         );
 
                         await loadOrders();
 
                     } catch (error) {
-
                         alert("Status update failed: " + error.message);
-
                         button.disabled = false;
                         button.textContent = "Mark as Completed";
-
                     }
 
                 });
@@ -220,14 +263,13 @@ async function loadOrders() {
                 card.appendChild(button);
 
             } else {
+                const completed = addText(
+                    card,
+                    "p",
+                    "✓ Order Completed"
+                );
 
-                const completed = document.createElement("p");
-
-                completed.textContent = "✓ Order Completed";
                 completed.style.color = "green";
-
-                card.appendChild(completed);
-
             }
 
             ordersContainer.appendChild(card);
@@ -240,7 +282,5 @@ async function loadOrders() {
 
         ordersContainer.textContent =
             "Could not load orders: " + error.message;
-
     }
-
 }
