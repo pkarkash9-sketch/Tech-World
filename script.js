@@ -1,134 +1,48 @@
-```javascript
 // =====================================
 // TECHWORLD PRODUCTS
 // =====================================
 
-const products = [
-    {
-        id: 1,
-        name: "Wireless Earbuds Pro",
-        price: 1799,
-        oldPrice: 2999,
-        image: "earbuds.jpg",
-        description: "Wireless earbuds for everyday listening. Compact design for music, calls and daily use."
-    },
-    {
-        id: 2,
-        name: "Smart Watch Series 9",
-        price: 2999,
-        oldPrice: 4599,
-        image: "smartwatch.jpg",
-        description: "Smart watch with a modern design for everyday use."
-    },
-    {
-        id: 3,
-        name: "Premium Smartphone",
-        price: 45999,
-        oldPrice: 52999,
-        image: "phone.jpg",
-        description: "Premium smartphone for communication, apps, photos and entertainment."
-    },
-    {
-        id: 4,
-        name: "Fast Charger 33W",
-        price: 699,
-        oldPrice: 999,
-        image: "charger.jpg",
-        description: "33W fast charger for compatible devices."
-    },
-    {
-        id: 5,
-        name: "Power Bank 20000mAh",
-        price: 1099,
-        oldPrice: 1999,
-        image: "powerbank.jpg",
-        description: "20000mAh portable power bank for charging devices."
-    },
-    {
-        id: 6,
-        name: "Wireless Headphones",
-        price: 2499,
-        oldPrice: 3499,
-        image: "headphones.jpg",
-        description: "Wireless headphones for music, videos and calls."
-    },
-    {
-        id: 7,
-        name: "Premium Mobile Cover",
-        price: 499,
-        oldPrice: 999,
-        image: "cover.jpg",
-        description: "Premium mobile cover for everyday phone protection."
-    },
-    {
-        id: 8,
-        name: "Bluetooth Speaker",
-        price: 1999,
-        oldPrice: 2999,
-        image: "speaker.jpg",
-        description: "Bluetooth speaker for wireless music."
-    },
-    {
-        id: 9,
-        name: "Fast Charging Cable",
-        price: 399,
-        oldPrice: 699,
-        image: "cable.jpg",
-        description: "Fast charging cable for compatible devices."
-    },
-    {
-        id: 10,
-        name: "Everyday Smartphone",
-        price: 32999,
-        oldPrice: 37999,
-        image: "phone2.jpg",
-        description: "Smartphone for everyday communication and entertainment."
-    }
+var products = [
+    {id:1,name:"Wireless Earbuds Pro",price:1799,oldPrice:2999,image:"earbuds.jpg",description:"Wireless earbuds for everyday listening."},
+    {id:2,name:"Smart Watch Series 9",price:2999,oldPrice:4599,image:"smartwatch.jpg",description:"Smart watch with a modern design."},
+    {id:3,name:"Premium Smartphone",price:45999,oldPrice:52999,image:"phone.jpg",description:"Premium smartphone for everyday use."},
+    {id:4,name:"Fast Charger 33W",price:699,oldPrice:999,image:"charger.jpg",description:"33W fast charger for compatible devices."},
+    {id:5,name:"Power Bank 20000mAh",price:1099,oldPrice:1999,image:"powerbank.jpg",description:"20000mAh portable power bank."},
+    {id:6,name:"Wireless Headphones",price:2499,oldPrice:3499,image:"headphones.jpg",description:"Wireless headphones for music and calls."},
+    {id:7,name:"Premium Mobile Cover",price:499,oldPrice:999,image:"cover.jpg",description:"Premium mobile cover."},
+    {id:8,name:"Bluetooth Speaker",price:1999,oldPrice:2999,image:"speaker.jpg",description:"Bluetooth speaker for wireless music."},
+    {id:9,name:"Fast Charging Cable",price:399,oldPrice:699,image:"cable.jpg",description:"Fast charging cable."},
+    {id:10,name:"Everyday Smartphone",price:32999,oldPrice:37999,image:"phone2.jpg",description:"Smartphone for everyday use."}
 ];
-
-
-// =====================================
-// PRICE FORMAT
-// =====================================
 
 function formatPrice(price) {
     return "Rs. " + Number(price).toLocaleString("en-PK");
 }
 
-
-// =====================================
-// OPEN PRODUCT DETAILS
-// =====================================
-
 function openProduct(productId) {
+    var product = null;
 
-    const product = products.find(
-        item => item.id === Number(productId)
-    );
+    for (var i = 0; i < products.length; i++) {
+        if (products[i].id === Number(productId)) {
+            product = products[i];
+            break;
+        }
+    }
 
     if (!product) return;
 
-    localStorage.setItem(
-        "selectedProduct",
-        JSON.stringify(product)
-    );
-
+    localStorage.setItem("selectedProduct", JSON.stringify(product));
     window.location.href = "product.html";
 }
 
-
-// =====================================
-// DISPLAY PRODUCTS
-// =====================================
-
 function showProducts(productList) {
+    var productGrid = document.getElementById("productGrid");
+
+    if (!productGrid) return;
+
     if (!productList) {
         productList = products;
     }
-
-    const productGrid = document.getElementById("productGrid");
-
-    if (!productGrid) return;
 
     productGrid.innerHTML = "";
 
@@ -137,94 +51,60 @@ function showProducts(productList) {
         return;
     }
 
-    productList.forEach(product => {
+    for (var i = 0; i < productList.length; i++) {
+        var product = productList[i];
 
-        const card = document.createElement("div");
-
+        var card = document.createElement("div");
         card.className = "product-card";
 
-        card.innerHTML = `
-            <img
-                src="${product.image}"
-                alt="${product.name}"
-                class="product-image"
-            >
+        card.innerHTML =
+            '<img src="' + product.image + '" alt="' + product.name + '" class="product-image">' +
+            '<h3 class="product-name">' + product.name + '</h3>' +
+            '<div class="rating">★★★★★</div>' +
+            '<div class="price">' + formatPrice(product.price) +
+            '<span class="old-price">' + formatPrice(product.oldPrice) + '</span></div>' +
+            '<button class="buy-btn view-details-btn" type="button">View Details →</button>';
 
-            <h3 class="product-name">
-                ${product.name}
-            </h3>
+        card.querySelector(".product-image").onclick = function(id) {
+            return function() {
+                openProduct(id);
+            };
+        }(product.id);
 
-            <div class="rating">★★★★★</div>
+        card.querySelector(".product-name").onclick = function(id) {
+            return function() {
+                openProduct(id);
+            };
+        }(product.id);
 
-            <div class="price">
-                ${formatPrice(product.price)}
-
-                <span class="old-price">
-                    ${formatPrice(product.oldPrice)}
-                </span>
-            </div>
-
-            <button
-                class="buy-btn view-details-btn"
-                type="button">
-                View Details →
-            </button>
-        `;
-
-        // Image click
-        card.querySelector(".product-image")
-            .addEventListener("click", function () {
-                openProduct(product.id);
-            });
-
-        // Name click
-        card.querySelector(".product-name")
-            .addEventListener("click", function () {
-                openProduct(product.id);
-            });
-
-        // View Details click
-        card.querySelector(".view-details-btn")
-            .addEventListener("click", function () {
-                openProduct(product.id);
-            });
+        card.querySelector(".view-details-btn").onclick = function(id) {
+            return function() {
+                openProduct(id);
+            };
+        }(product.id);
 
         productGrid.appendChild(card);
-
-    });
+    }
 }
 
-
-// =====================================
-// PRODUCT SEARCH
-// =====================================
-
 function searchProducts() {
-
-    const searchInput = document.getElementById("searchInput");
+    var searchInput = document.getElementById("searchInput");
 
     if (!searchInput) return;
 
-    const searchValue = searchInput.value
-        .toLowerCase()
-        .trim();
+    var searchValue = searchInput.value.toLowerCase().trim();
+    var filteredProducts = [];
 
-    const filteredProducts = products.filter(product =>
-
-        product.name.toLowerCase().includes(searchValue)
-
-    );
+    for (var i = 0; i < products.length; i++) {
+        if (products[i].name.toLowerCase().indexOf(searchValue) !== -1) {
+            filteredProducts.push(products[i]);
+        }
+    }
 
     showProducts(filteredProducts);
 }
 
-
-// =====================================
-// GET CART
-// =====================================
-
 function getCart() {
-
     try {
         return JSON.parse(localStorage.getItem("cartItems")) || [];
     } catch (error) {
@@ -232,51 +112,35 @@ function getCart() {
     }
 }
 
-
-// =====================================
-// UPDATE CART COUNT
-// =====================================
-
 function updateCartCount() {
+    var cart = getCart();
+    var count = 0;
 
-    const cart = getCart();
+    for (var i = 0; i < cart.length; i++) {
+        count += Number(cart[i].quantity) || 0;
+    }
 
-    const count = cart.reduce(
-        (total, item) => total + (Number(item.quantity) || 0),
-        0
-    );
+    var elements = document.querySelectorAll("#cartCount");
 
-    document.querySelectorAll("#cartCount").forEach(element => {
-        element.textContent = count;
-    });
+    for (var i = 0; i < elements.length; i++) {
+        elements[i].textContent = count;
+    }
 }
 
-
-// =====================================
-// WEBSITE START
-// =====================================
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    // Display products
+document.addEventListener("DOMContentLoaded", function() {
     showProducts();
 
-    // Search button
-    const searchButton = document.getElementById("searchBtn");
+    var searchButton = document.getElementById("searchBtn");
 
     if (searchButton) {
-        searchButton.addEventListener("click", searchProducts);
+        searchButton.onclick = searchProducts;
     }
 
-    // Live search
-    const searchInput = document.getElementById("searchInput");
+    var searchInput = document.getElementById("searchInput");
 
     if (searchInput) {
-        searchInput.addEventListener("input", searchProducts);
+        searchInput.oninput = searchProducts;
     }
 
-    // Update cart count
     updateCartCount();
-
 });
-```
