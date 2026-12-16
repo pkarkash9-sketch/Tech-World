@@ -1,4 +1,3 @@
-```javascript
 // TECHWORLD - PRODUCT DETAILS PAGE
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -129,4 +128,3 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
-```
