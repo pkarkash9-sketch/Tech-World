@@ -1,0 +1,9 @@
+Prakash Tech World — updated files
+
+1) GitHub repository ke root mein index.html upload/replace karein.
+2) assets naam ka folder bhi root mein upload karein.
+3) assets ke andar prakash-tech-world-banner.png honi chahiye.
+4) style3.css, script.js, cart.html aur baqi purani product images ko delete/replace NA karein.
+
+Yeh intro ek 3-second animated banner (smooth zoom + fade) hai, actual MP4/3D movie nahi.
+Agar actual movie chahiye ho to MP4 video asset alag se banana aur HTML mein video element lagana hoga.

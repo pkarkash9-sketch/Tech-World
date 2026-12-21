@@ -17,9 +17,61 @@
     <!-- JavaScript File -->
     <script src="script.js" defer></script>
 
+    <!-- PRAKASH TECH WORLD: CINEMATIC INTRO STYLE -->
+    <style>
+        #ptw-cinematic-intro {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #020817;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 700ms ease, visibility 700ms ease;
+        }
+
+        #ptw-cinematic-intro.ptw-intro-finished {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #ptw-cinematic-intro img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            animation: ptw-cinematic-zoom 3s cubic-bezier(.22,.61,.36,1) both;
+            will-change: transform;
+        }
+
+        @keyframes ptw-cinematic-zoom {
+            from { transform: scale(1); }
+            to   { transform: scale(1.045); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #ptw-cinematic-intro img { animation: none; }
+            #ptw-cinematic-intro { transition: none; }
+        }
+    </style>
+
 </head>
 
 <body>
+
+    <!-- PRAKASH TECH WORLD: 3-SECOND INTRO -->
+    <div id="ptw-cinematic-intro" aria-label="Prakash Tech World intro">
+        <img
+            src="assets/prakash-tech-world-banner.png"
+            alt="Prakash Tech World"
+            fetchpriority="high"
+        >
+    </div>
 
     <!-- TOP BAR -->
     <div class="top-bar">
@@ -329,6 +381,23 @@
 
     </div>
 
+    <!-- CLOSE INTRO AFTER 3 SECONDS -->
+    <script>
+        (function () {
+            var intro = document.getElementById("ptw-cinematic-intro");
+            if (!intro) return;
+
+            window.setTimeout(function () {
+                intro.classList.add("ptw-intro-finished");
+
+                window.setTimeout(function () {
+                    if (intro.parentNode) {
+                        intro.parentNode.removeChild(intro);
+                    }
+                }, 750);
+            }, 3000);
+        })();
+    </script>
 
 </body>
 
