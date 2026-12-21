@@ -9,95 +9,83 @@
     <meta name="google-site-verification" content="C2JBXP3FDHnSAzTGZG57pMYaQRBTiuJYygxP2fYOg_0">
     <meta name="google-site-verification" content="ebp_Zt7HxqmRI2P1kpkhfGkhFohgf80T_gUL8-lHryE">
 
-    <meta name="theme-color" content="#101827">
-    <meta name="description" content="Prakash Tech World - Smart Gadgets, Watches and Accessories in Pakistan.">
+    <title>TechWorld - Smart Gadgets</title>
 
-    <title>Prakash Tech World - Smart Gadgets</title>
-
+    <!-- Original CSS -->
     <link rel="stylesheet" href="style3.css">
 
+    <!-- Original JavaScript -->
     <script src="script.js" defer></script>
 
+    <!-- PRakash Tech World INTRO CSS -->
     <style>
-        /* INTRO SCREEN */
-        #introScreen {
+        #ptw-intro {
             position: fixed;
             inset: 0;
             z-index: 99999;
-            background: #101827;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
+            display: grid;
+            place-items: center;
+            background: #020817;
+            animation: ptwFade 0.5s ease 3s forwards;
         }
 
-        #introScreen.hide {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        #introScreen img {
+        #ptw-intro img {
             width: 100%;
             height: 100%;
-            object-fit: contain;
+            object-fit: cover;
         }
 
-        #skipIntro {
-            position: absolute;
-            right: 20px;
-            bottom: 25px;
-            padding: 11px 22px;
-            border: 1px solid rgba(255,255,255,0.5);
-            border-radius: 25px;
-            background: rgba(255,255,255,0.12);
-            color: white;
-            font-size: 14px;
-            cursor: pointer;
-            backdrop-filter: blur(8px);
-        }
-
-        #skipIntro:hover {
-            background: rgba(255,255,255,0.25);
+        @keyframes ptwFade {
+            to {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
         }
     </style>
+
 </head>
 
 <body>
 
-    <!-- 3D INTRO ANIMATION -->
-    <div id="introScreen">
-        <img
-            src="prakash_tech_world_intro.gif"
-            alt="Prakash Tech World Intro"
-        >
-        <button id="skipIntro" type="button">Skip Intro →</button>
+    <!-- PRakash Tech World INTRO HTML -->
+    <div id="ptw-intro" aria-label="Prakash Tech World intro">
+        <img src="prakash_tech_world_intro.gif" alt="Prakash Tech World intro">
     </div>
 
     <!-- TOP BAR -->
     <div class="top-bar">
+
         <div>🚚 Free Shipping Above Rs. 5000</div>
+
         <div>🛡️ Secure Shopping</div>
+
         <div>↩️ Easy Returns</div>
+
     </div>
 
     <!-- HEADER -->
     <header class="header">
 
         <div class="logo">
+
             <h1>Tech<span>World</span></h1>
+
             <p>Smart Gadgets. Better Life.</p>
+
         </div>
 
         <!-- SEARCH BAR -->
         <div class="search-box">
+
             <input
                 type="text"
                 id="searchInput"
                 placeholder="Search for products..."
             >
+
             <button id="searchBtn">🔍</button>
+
         </div>
 
     </header>
@@ -112,11 +100,17 @@
         </a>
 
         <a href="#categories">Categories</a>
+
         <a href="#products">Mobiles</a>
+
         <a href="#products">Headphones</a>
+
         <a href="#products">Chargers</a>
+
         <a href="#products">Smart Watches</a>
+
         <a href="#products">Accessories</a>
+
         <a href="#deals">Deals</a>
 
     </nav>
@@ -146,15 +140,21 @@
         <div class="hero-images">
 
             <img src="phone.jpg" alt="Smartphone">
+
             <img src="headphones.jpg" alt="Headphones">
+
             <img src="smartwatch.jpg" alt="Smart Watch">
 
         </div>
 
         <div class="sale-badge">
+
             <p>UP TO</p>
+
             <h2>70%</h2>
+
             <p>OFF</p>
+
         </div>
 
     </section>
@@ -163,27 +163,43 @@
     <section class="services">
 
         <div class="service-box">
+
             <h2>🚚</h2>
+
             <h3>Free Shipping</h3>
+
             <p>On Selected Orders</p>
+
         </div>
 
         <div class="service-box">
+
             <h2>🛡️</h2>
+
             <h3>Secure Shopping</h3>
+
             <p>Safe Shopping Experience</p>
+
         </div>
 
         <div class="service-box">
+
             <h2>📦</h2>
+
             <h3>Easy Returns</h3>
+
             <p>7 Days Return Policy</p>
+
         </div>
 
         <div class="service-box">
+
             <h2>🎧</h2>
+
             <h3>Customer Support</h3>
+
             <p>We're Here To Help</p>
+
         </div>
 
     </section>
@@ -245,7 +261,9 @@
         <h2>Top Products</h2>
 
         <div class="products-container" id="productGrid">
-            <!-- Products are added by script.js -->
+
+            <!-- JavaScript will add 10 products here -->
+
         </div>
 
     </section>
@@ -254,21 +272,33 @@
     <section class="deals-section" id="deals">
 
         <div class="deal-box">
+
             <h2>Best Deals</h2>
+
             <h3>Up To 50% OFF</h3>
+
             <a href="#products">Shop Now</a>
+
         </div>
 
         <div class="deal-box">
+
             <h2>Smart Watches</h2>
+
             <h3>Latest Collection</h3>
+
             <a href="#products">Shop Now</a>
+
         </div>
 
         <div class="deal-box">
+
             <h2>Mobile Accessories</h2>
+
             <h3>Best Prices</h3>
+
             <a href="#products">Shop Now</a>
+
         </div>
 
     </section>
@@ -277,52 +307,58 @@
     <footer class="footer">
 
         <div>
+
             <h2>Tech<span>World</span></h2>
+
             <p>Your World of Technology.</p>
+
         </div>
 
         <div>
+
             <h3>Quick Links</h3>
+
             <a href="index.html">Home</a>
+
             <a href="#categories">Categories</a>
+
             <a href="#products">Products</a>
+
         </div>
 
         <div>
+
             <h3>Customer Support</h3>
+
             <p>Pakistan</p>
+
             <p>Contact details coming soon</p>
+
         </div>
 
     </footer>
 
     <div class="copyright">
+
         © 2026 TechWorld. All Rights Reserved.
+
     </div>
 
-    <!-- INTRO CONTROL -->
+    <!-- PRakash Tech World INTRO JAVASCRIPT -->
     <script>
-        (function () {
+        window.addEventListener('load', function () {
 
-            const intro = document.getElementById("introScreen");
-            const skipButton = document.getElementById("skipIntro");
+            setTimeout(function () {
 
-            function closeIntro() {
-                if (!intro || intro.classList.contains("hide")) return;
+                const intro = document.getElementById('ptw-intro');
 
-                intro.classList.add("hide");
+                if (intro) {
+                    intro.remove();
+                }
 
-                setTimeout(function () {
-                    intro.style.display = "none";
-                }, 650);
-            }
+            }, 3500);
 
-            skipButton.addEventListener("click", closeIntro);
-
-            // Intro duration: 4.5 seconds
-            setTimeout(closeIntro, 4500);
-
-        })();
+        });
     </script>
 
 </body>
